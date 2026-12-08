@@ -1,9 +1,9 @@
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from . import models
@@ -96,6 +96,28 @@ def get_service_bulletin(sb_id: int, db: Session = Depends(get_db)):
     if s is None:
         raise HTTPException(status_code=404, detail="Service bulletin not found")
     return ServiceBulletinOut.from_orm_sb(s)
+
+
+def _lookup_by_ad(term: str, db: Session) -> list[models.ServiceBulletin]:
+    ad = models.ServiceBulletin.related_ad_number
+    q = (
+        select(models.ServiceBulletin)
+        .where(ad.is_not(None), func.lower(ad).contains(term.lower(), autoescape=True))
+        .order_by(models.ServiceBulletin.sb_number)
+    )
+    return list(db.scalars(q).all())
+
+
+@app.get("/api/v1/ad-lookup", response_model=list[ServiceBulletinOut])
+def lookup_service_bulletins_by_ad(
+    q: str = Query(...), db: Session = Depends(get_db)
+) -> list[ServiceBulletinOut]:
+    term = q.strip()
+    if not term:
+        raise HTTPException(
+            status_code=422, detail={"field": "q", "message": "AD number is required"}
+        )
+    return [ServiceBulletinOut.from_orm_sb(s) for s in _lookup_by_ad(term, db)]
 
 
 @app.get("/api/v1/shop-visits", response_model=list[ShopVisitOut])

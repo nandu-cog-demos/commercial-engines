@@ -5,6 +5,7 @@ import { EnginesPage } from "./pages/EnginesPage";
 import { EngineDetailPage } from "./pages/EngineDetailPage";
 import { ServiceBulletinsPage } from "./pages/ServiceBulletinsPage";
 import { ShopVisitsPage } from "./pages/ShopVisitsPage";
+import { AdLookupPage } from "./pages/AdLookupPage";
 import "./styles.css";
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
           <NavLink to="/engines">Engines</NavLink>
           <NavLink to="/service-bulletins">Service Bulletins</NavLink>
           <NavLink to="/shop-visits">Shop Visits</NavLink>
+          <NavLink to="/ad-lookup">AD Lookup</NavLink>
         </nav>
       </header>
       <main>
@@ -29,6 +31,7 @@ function App() {
           <Route path="/engines/:id" element={<EngineDetailPage />} />
           <Route path="/service-bulletins" element={<ServiceBulletinsPage />} />
           <Route path="/shop-visits" element={<ShopVisitsPage />} />
+          <Route path="/ad-lookup" element={<AdLookupPage />} />
         </Routes>
       </main>
     </BrowserRouter>
