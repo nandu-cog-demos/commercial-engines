@@ -77,6 +77,7 @@ export const api = {
   engineShopVisits: (id: number) => request<ShopVisit[]>(`/engines/${id}/shop-visits`),
   serviceBulletins: () => request<ServiceBulletin[]>("/service-bulletins"),
   shopVisits: () => request<ShopVisit[]>("/shop-visits"),
+  shopVisit: (id: number) => request<ShopVisit>(`/shop-visits/${id}`),
   releaseShopVisit: (id: number, releasedBy: string) =>
     request<ShopVisit>(`/shop-visits/${id}/release`, {
       method: "POST",

@@ -206,3 +206,8 @@ a {
   margin: 4px 0 0;
   font-size: 18px;
 }
+
+.release-line {
+  margin-top: 16px;
+  color: var(--muted);
+}

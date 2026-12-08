@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { api } from "../api";
 import { useApi } from "../useApi";
 
@@ -5,6 +6,7 @@ export function ShopVisitsPage() {
   const { data, error, loading } = useApi(() => api.shopVisits());
   if (loading) return <p className="muted">Loading shop visits…</p>;
   if (error) return <p className="error">{error}</p>;
+  if (!data?.length) return <p className="muted">No shop visits recorded.</p>;
 
   return (
     <section>
@@ -25,9 +27,13 @@ export function ShopVisitsPage() {
         <tbody>
           {(data ?? []).map((v) => (
             <tr key={v.id}>
-              <td>{v.engineSerial}</td>
+              <td>
+                <Link to={`/shop-visits/${v.id}`}>{v.engineSerial}</Link>
+              </td>
               <td>{v.shop}</td>
-              <td>{v.workscope}</td>
+              <td>
+                <Link to={`/shop-visits/${v.id}`}>{v.workscope}</Link>
+              </td>
               <td>{v.inductedOn}</td>
               <td>{v.status}</td>
               <td>
