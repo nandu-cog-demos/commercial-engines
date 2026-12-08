@@ -8,8 +8,10 @@ from sqlalchemy.orm import Session, selectinload
 
 from . import models
 from .db import Base, SessionLocal, engine, get_db
+from .handoff import build_handoff_summary
 from .schemas import (
     EngineOut,
+    HandoffSummaryOut,
     ReleaseRequest,
     SbComplianceOut,
     ServiceBulletinOut,
@@ -122,6 +124,11 @@ def _shop_visit_or_404(visit_id: int, db: Session) -> models.ShopVisit:
 @app.get("/api/v1/shop-visits/{visit_id}", response_model=ShopVisitOut)
 def get_shop_visit(visit_id: int, db: Session = Depends(get_db)):
     return ShopVisitOut.from_orm_sv(_shop_visit_or_404(visit_id, db))
+
+
+@app.get("/api/v1/shop-visits/{visit_id}/handoff-summary", response_model=HandoffSummaryOut)
+def get_shop_visit_handoff_summary(visit_id: int, db: Session = Depends(get_db)):
+    return HandoffSummaryOut(summary=build_handoff_summary(_shop_visit_or_404(visit_id, db)))
 
 
 @app.post("/api/v1/shop-visits/{visit_id}/release", response_model=ShopVisitOut)

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, ApiError, ShopVisit } from "../api";
 import { useApi } from "../useApi";
@@ -6,6 +7,50 @@ function releaseLine(v: ShopVisit): string | null {
   if (!v.releasedAt || !v.releasedBy) return null;
   const [day, time] = v.releasedAt.split("T");
   return `Released ${day} ${time.slice(0, 5)} UTC by ${v.releasedBy}`;
+}
+
+type CopyState =
+  | { kind: "idle" }
+  | { kind: "copying" }
+  | { kind: "copied" }
+  | { kind: "failed"; summary: string | null };
+
+function HandoffCopy({ visitId }: { visitId: number }) {
+  const [state, setState] = useState<CopyState>({ kind: "idle" });
+
+  async function copy() {
+    setState({ kind: "copying" });
+    let summary: string | null = null;
+    try {
+      summary = (await api.shopVisitHandoffSummary(visitId)).summary;
+      await navigator.clipboard.writeText(summary);
+      setState({ kind: "copied" });
+    } catch {
+      setState({ kind: "failed", summary });
+    }
+  }
+
+  return (
+    <div className="handoff">
+      <button type="button" onClick={copy} disabled={state.kind === "copying"}>
+        Copy handoff summary
+      </button>
+      <span role="status" aria-live="polite" className="handoff-status">
+        {state.kind === "copied" && "Handoff summary copied"}
+        {state.kind === "failed" && "Couldn't copy"}
+      </span>
+      {state.kind === "failed" && state.summary && (
+        <textarea
+          className="handoff-fallback"
+          aria-label="Handoff summary"
+          readOnly
+          rows={state.summary.split("\n").length}
+          value={state.summary}
+          onFocus={(e) => e.currentTarget.select()}
+        />
+      )}
+    </div>
+  );
 }
 
 export function ShopVisitDetailPage() {
@@ -87,6 +132,7 @@ export function ShopVisitDetailPage() {
         </div>
       </dl>
       {released && <p className="release-line">{released}</p>}
+      <HandoffCopy visitId={v.id} />
     </section>
   );
 }

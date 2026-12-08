@@ -211,3 +211,41 @@ a {
   margin-top: 16px;
   color: var(--muted);
 }
+
+.handoff {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.handoff button {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  padding: 7px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.handoff button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.handoff-status {
+  color: var(--muted);
+}
+
+.handoff-fallback {
+  flex-basis: 100%;
+  max-width: 560px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px;
+  font: inherit;
+  resize: none;
+}
