@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from . import models
-from .applicability import applicable_engines
+from .applicability import triage
 from .db import Base, SessionLocal, engine, get_db
 from .schemas import (
     BulletinImpactEngineOut,
@@ -112,12 +113,15 @@ def _bulletin_or_404(sb_id: int, db: Session) -> models.ServiceBulletin:
 
 
 @app.get("/api/v1/service-bulletins/{sb_id}/impact", response_model=BulletinImpactOut)
-def get_service_bulletin_impact(sb_id: int, db: Session = Depends(get_db)) -> BulletinImpactOut:
-    """Engines across the fleet the bulletin applies to, by family and serial range."""
+def get_service_bulletin_impact(
+    sb_id: int, focus: Literal["open"] | None = None, db: Session = Depends(get_db)
+) -> BulletinImpactOut:
+    """Applicable engines with triage fields; `focus=open` keeps OPEN and NO_RECORD rows."""
     sb = _bulletin_or_404(sb_id, db)
     return BulletinImpactOut(
         bulletin=ServiceBulletinOut.from_orm_sb(sb),
-        engines=[BulletinImpactEngineOut.from_orm_engine(e) for e in applicable_engines(db, sb)],
+        focus=focus,
+        engines=[BulletinImpactEngineOut.from_triage_row(r) for r in triage(db, sb, focus)],
     )
 
 

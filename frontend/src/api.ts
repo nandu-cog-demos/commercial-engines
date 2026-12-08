@@ -58,10 +58,19 @@ export interface BulletinImpactEngine {
   operatorName: string;
   csn: number;
   position: string | null;
+  recordedStatus: ComplianceStatus | "NO_RECORD";
+  compliedDate: string | null;
+  compliedAtCsn: number | null;
+  cycleMargin: number | null;
+  cycleMarginLabel: string;
+  overdue: boolean;
 }
+
+export type ImpactFocus = "open";
 
 export interface BulletinImpact {
   bulletin: ServiceBulletin;
+  focus: ImpactFocus | null;
   engines: BulletinImpactEngine[];
 }
 
@@ -91,8 +100,10 @@ export const api = {
   engineSbRecords: (id: number) => request<SbRecord[]>(`/engines/${id}/sb-records`),
   engineShopVisits: (id: number) => request<ShopVisit[]>(`/engines/${id}/shop-visits`),
   serviceBulletins: () => request<ServiceBulletin[]>("/service-bulletins"),
-  serviceBulletinImpact: (id: number) =>
-    request<BulletinImpact>(`/service-bulletins/${id}/impact`),
+  serviceBulletinImpact: (id: number, focus: ImpactFocus | null = null) =>
+    request<BulletinImpact>(
+      `/service-bulletins/${id}/impact${focus ? `?focus=${focus}` : ""}`,
+    ),
   shopVisits: () => request<ShopVisit[]>("/shop-visits"),
   releaseShopVisit: (id: number, releasedBy: string) =>
     request<ShopVisit>(`/shop-visits/${id}/release`, {

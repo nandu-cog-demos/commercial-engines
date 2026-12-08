@@ -239,3 +239,60 @@ a {
   text-align: center;
   padding: 18px 12px;
 }
+
+.triage-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.toggle input {
+  min-width: 0;
+  margin: 0;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--muted);
+}
+
+.link-button {
+  margin-top: 14px;
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}
+
+.rec-open,
+.rec-no_record {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+.rec-no_record {
+  border-style: dashed;
+}
+
+.rec-complied {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.overdue-row td {
+  background: rgba(224, 87, 74, 0.12);
+}
+
+.badge-overdue {
+  background: #b3261e;
+  color: #fff;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
