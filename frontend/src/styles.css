@@ -206,3 +206,36 @@ a {
   margin: 4px 0 0;
   font-size: 18px;
 }
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 12px;
+  text-decoration: none;
+}
+
+.head-chips {
+  display: flex;
+  gap: 8px;
+}
+
+.status-active {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.status-terminated,
+.status-superseded {
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.section-title {
+  font-size: 15px;
+  margin: 24px 0 10px;
+}
+
+.empty-row td {
+  color: var(--muted);
+  text-align: center;
+  padding: 18px 12px;
+}

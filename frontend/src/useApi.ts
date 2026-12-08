@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { ApiError } from "./api";
 
 export function useApi<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [errorStatus, setErrorStatus] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -13,9 +15,14 @@ export function useApi<T>(fn: () => Promise<T>, deps: unknown[] = []) {
         if (!cancelled) {
           setData(d);
           setError(null);
+          setErrorStatus(null);
         }
       })
-      .catch((e: Error) => !cancelled && setError(e.message))
+      .catch((e: Error) => {
+        if (cancelled) return;
+        setError(e.message);
+        setErrorStatus(e instanceof ApiError ? e.status : null);
+      })
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
@@ -23,5 +30,5 @@ export function useApi<T>(fn: () => Promise<T>, deps: unknown[] = []) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
-  return { data, error, loading };
+  return { data, error, errorStatus, loading };
 }

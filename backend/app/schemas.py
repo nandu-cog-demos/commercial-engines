@@ -87,5 +87,27 @@ class ShopVisitOut(ApiModel):
         )
 
 
+class BulletinImpactEngineOut(ApiModel):
+    engineId: int
+    serial: str
+    family: str
+    operatorCode: str
+    operatorName: str
+    csn: int
+    position: str | None
+
+    @classmethod
+    def from_orm_engine(cls, e) -> "BulletinImpactEngineOut":
+        return cls(
+            engineId=e.id, serial=e.serial, family=e.family, operatorCode=e.operator_code,
+            operatorName=e.operator_name, csn=e.csn, position=e.position,
+        )
+
+
+class BulletinImpactOut(ApiModel):
+    bulletin: ServiceBulletinOut
+    engines: list[BulletinImpactEngineOut]
+
+
 class ReleaseRequest(BaseModel):
     releasedBy: str

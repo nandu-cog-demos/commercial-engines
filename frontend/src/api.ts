@@ -50,6 +50,21 @@ export interface ShopVisit {
   releasedBy: string | null;
 }
 
+export interface BulletinImpactEngine {
+  engineId: number;
+  serial: string;
+  family: string;
+  operatorCode: string;
+  operatorName: string;
+  csn: number;
+  position: string | null;
+}
+
+export interface BulletinImpact {
+  bulletin: ServiceBulletin;
+  engines: BulletinImpactEngine[];
+}
+
 export class ApiError extends Error {
   status: number;
   body: unknown;
@@ -76,6 +91,8 @@ export const api = {
   engineSbRecords: (id: number) => request<SbRecord[]>(`/engines/${id}/sb-records`),
   engineShopVisits: (id: number) => request<ShopVisit[]>(`/engines/${id}/shop-visits`),
   serviceBulletins: () => request<ServiceBulletin[]>("/service-bulletins"),
+  serviceBulletinImpact: (id: number) =>
+    request<BulletinImpact>(`/service-bulletins/${id}/impact`),
   shopVisits: () => request<ShopVisit[]>("/shop-visits"),
   releaseShopVisit: (id: number, releasedBy: string) =>
     request<ShopVisit>(`/shop-visits/${id}/release`, {
