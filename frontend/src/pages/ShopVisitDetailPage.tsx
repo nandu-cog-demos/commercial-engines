@@ -10,8 +10,8 @@ function releaseLine(v: ShopVisit): string | null {
 
 export function ShopVisitDetailPage() {
   const { id } = useParams();
-  const isNumericId = /^\d+$/.test(id ?? "");
   const visitId = Number(id);
+  const isNumericId = /^\d+$/.test(id ?? "") && Number.isSafeInteger(visitId);
   const visit = useApi(
     () => (isNumericId ? api.shopVisit(visitId) : Promise.reject(new ApiError(404, null))),
     [id],
@@ -23,7 +23,14 @@ export function ShopVisitDetailPage() {
     </p>
   );
 
-  if (visit.loading) return <p className="muted">Loading shop visit…</p>;
+  if (visit.loading) {
+    return (
+      <section>
+        {backLink}
+        <p className="muted">Loading shop visit…</p>
+      </section>
+    );
+  }
   if (visit.errorStatus === 404) {
     return (
       <section>
