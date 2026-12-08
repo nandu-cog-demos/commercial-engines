@@ -80,8 +80,12 @@ export function ServiceBulletinsPage() {
           {bulletins.length === 0 ? (
             <tr>
               <td colSpan={7} className="muted empty-row">
-                {filtered ? "No bulletins match these filters." : "No service bulletins loaded."}
-                {filtered && (
+                {loading
+                  ? "Loading service bulletins…"
+                  : filtered
+                    ? "No bulletins match these filters."
+                    : "No service bulletins loaded."}
+                {filtered && !loading && (
                   <>
                     {" "}
                     <button type="button" className="link-button" onClick={clearFilters}>
