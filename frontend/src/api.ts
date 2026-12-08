@@ -38,6 +38,10 @@ export interface SbRecord {
   compliedAtCsn: number | null;
 }
 
+export interface HandoffSummary {
+  summary: string;
+}
+
 export interface ShopVisit {
   id: number;
   engineId: number;
@@ -78,6 +82,8 @@ export const api = {
   serviceBulletins: () => request<ServiceBulletin[]>("/service-bulletins"),
   shopVisits: () => request<ShopVisit[]>("/shop-visits"),
   shopVisit: (id: number) => request<ShopVisit>(`/shop-visits/${id}`),
+  shopVisitHandoffSummary: (id: number) =>
+    request<HandoffSummary>(`/shop-visits/${id}/handoff-summary`),
   releaseShopVisit: (id: number, releasedBy: string) =>
     request<ShopVisit>(`/shop-visits/${id}/release`, {
       method: "POST",

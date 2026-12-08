@@ -89,3 +89,7 @@ class ShopVisitOut(ApiModel):
 
 class ReleaseRequest(BaseModel):
     releasedBy: str
+
+
+class HandoffSummaryOut(BaseModel):
+    summary: str
