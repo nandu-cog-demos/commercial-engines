@@ -50,11 +50,16 @@ def list_engines(db: Session = Depends(get_db)):
 
 
 def _operator_summary(db: Session) -> FleetOperatorSummaryOut:
-    E = models.Engine
+    engine = models.Engine
     rows = db.execute(
-        select(E.operator_code, E.operator_name, E.family, func.count(E.id))
-        .group_by(E.operator_code, E.operator_name, E.family)
-        .order_by(E.operator_name, E.operator_code, E.family)
+        select(
+            engine.operator_code,
+            func.min(engine.operator_name),
+            engine.family,
+            func.count(engine.id),
+        )
+        .group_by(engine.operator_code, engine.family)
+        .order_by(engine.operator_code, engine.family)
     ).all()
     operators: dict[str, OperatorSummaryOut] = {}
     for code, name, family, count in rows:
@@ -63,7 +68,7 @@ def _operator_summary(db: Session) -> FleetOperatorSummaryOut:
         )
         op.engineCount += count
         op.families.append(OperatorFamilyCount(family=family, count=count))
-    ops = list(operators.values())
+    ops = sorted(operators.values(), key=lambda o: (o.name, o.code))
     return FleetOperatorSummaryOut(operators=ops, fleetTotal=sum(o.engineCount for o in ops))
 
 
