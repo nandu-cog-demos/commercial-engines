@@ -9,46 +9,46 @@ function releaseLine(v: ShopVisit): string | null {
   return `Released ${day} ${time.slice(0, 5)} UTC by ${v.releasedBy}`;
 }
 
-type CopyState =
-  | { kind: "idle" }
-  | { kind: "copying" }
-  | { kind: "copied" }
-  | { kind: "failed"; summary: string | null };
+type CopyState = "idle" | "copied" | "failed";
 
 function HandoffCopy({ visitId }: { visitId: number }) {
-  const [state, setState] = useState<CopyState>({ kind: "idle" });
+  const handoff = useApi(() => api.shopVisitHandoffSummary(visitId), [visitId]);
+  const [state, setState] = useState<CopyState>("idle");
+  const summary = handoff.data?.summary ?? null;
 
   async function copy() {
-    setState({ kind: "copying" });
-    let summary: string | null = null;
+    if (summary === null) {
+      setState("failed");
+      return;
+    }
     try {
-      summary = (await api.shopVisitHandoffSummary(visitId)).summary;
       await navigator.clipboard.writeText(summary);
-      setState({ kind: "copied" });
+      setState("copied");
     } catch {
-      setState({ kind: "failed", summary });
+      setState("failed");
     }
   }
 
   return (
     <div className="handoff">
-      <button type="button" onClick={copy} disabled={state.kind === "copying"}>
+      <button type="button" onClick={copy} disabled={handoff.loading}>
         Copy handoff summary
       </button>
       <span role="status" aria-live="polite" className="handoff-status">
-        {state.kind === "copied" && "Handoff summary copied"}
-        {state.kind === "failed" && "Couldn't copy"}
+        {state === "copied" && "Handoff summary copied"}
+        {state === "failed" && "Couldn't copy"}
       </span>
-      {state.kind === "failed" && state.summary && (
+      {state === "failed" && summary && (
         <textarea
           className="handoff-fallback"
           aria-label="Handoff summary"
           readOnly
-          rows={state.summary.split("\n").length}
-          value={state.summary}
+          rows={summary.split("\n").length}
+          value={summary}
           onFocus={(e) => e.currentTarget.select()}
         />
       )}
+      {handoff.error && <p className="error">Handoff summary unavailable: {handoff.error}</p>}
     </div>
   );
 }
