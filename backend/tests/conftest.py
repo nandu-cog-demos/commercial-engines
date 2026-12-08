@@ -33,3 +33,9 @@ def client(tmp_path):
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def db(client):
+    with db_module.SessionLocal() as s:
+        yield s
