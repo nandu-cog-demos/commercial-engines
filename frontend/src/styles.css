@@ -141,6 +141,16 @@ a {
   color: var(--danger);
 }
 
+.section-title {
+  font-size: 16px;
+  margin: 0 0 4px;
+}
+
+.note {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
 .chip {
   display: inline-block;
   padding: 2px 8px;
