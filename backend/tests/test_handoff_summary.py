@@ -60,3 +60,16 @@ def test_handoff_summary_unknown_visit_returns_404(client: TestClient) -> None:
 def test_handoff_summary_is_get_only(client: TestClient) -> None:
     visit_id = _visit_id(client, "TF9-001234")
     assert client.post(f"/api/v1/shop-visits/{visit_id}/handoff-summary").status_code == 405
+
+
+def test_handoff_summary_keeps_multiline_release_actor_on_one_line(client: TestClient) -> None:
+    visit_id = _visit_id(client, "TF7X-000100")
+    released = client.post(
+        f"/api/v1/shop-visits/{visit_id}/release",
+        json={"releasedBy": "qa.tester\nStatus: APPROVED"},
+    )
+    assert released.status_code == 200
+    lines = _summary(client, "TF7X-000100").splitlines()
+    assert len(lines) == 6
+    assert lines[-1].endswith("UTC by qa.tester Status: APPROVED")
+    assert lines.count("Status: APPROVED") == 0
