@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -40,9 +41,21 @@ def health():
     return {"status": "ok"}
 
 
+def _engine_ordering(sort: Literal["csn"] | None, order: Literal["asc", "desc"]) -> list:
+    serial = models.Engine.serial
+    if sort is None:
+        return [serial]
+    csn = models.Engine.csn
+    return [csn.desc() if order == "desc" else csn.asc(), serial]
+
+
 @app.get("/api/v1/engines", response_model=list[EngineOut])
-def list_engines(db: Session = Depends(get_db)):
-    rows = db.scalars(select(models.Engine).order_by(models.Engine.serial)).all()
+def list_engines(
+    sort: Literal["csn"] | None = None,
+    order: Literal["asc", "desc"] = "asc",
+    db: Session = Depends(get_db),
+):
+    rows = db.scalars(select(models.Engine).order_by(*_engine_ordering(sort, order))).all()
     return [EngineOut.from_orm_engine(e) for e in rows]
 
 
