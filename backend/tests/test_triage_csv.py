@@ -57,6 +57,19 @@ def test_open_focus_export_keeps_only_open_work(client):
     assert {r[2] for r in rows[1:]} == {"Open work only"}
 
 
+def test_open_focus_export_with_no_open_work_is_header_only(client):
+    # TF9-72-0027 applies only to TF9-000812, which has complied.
+    _, rows = _download(client, "TF9-72-0027", focus="open")
+    assert rows == [HEADER]
+
+
+def test_csv_is_documented_as_text_csv(client):
+    op = client.get("/openapi.json").json()["paths"][
+        "/api/v1/service-bulletins/{sb_id}/triage.csv"
+    ]["get"]
+    assert "text/csv" in op["responses"]["200"]["content"]
+
+
 def test_invalid_focus_is_422(client):
     resp = client.get(_csv_url(client, "TF9-73-0044"), params={"focus": "all"})
     assert resp.status_code == 422
