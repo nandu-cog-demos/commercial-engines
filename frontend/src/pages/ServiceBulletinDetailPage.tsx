@@ -39,7 +39,7 @@ export function ServiceBulletinDetailPage() {
       </section>
     );
 
-  const { bulletin: sb, engines } = impact.data;
+  const { bulletin: sb, engines, focus: shownFocus } = impact.data;
 
   return (
     <section>
@@ -74,7 +74,7 @@ export function ServiceBulletinDetailPage() {
 
       <div className="triage-head">
         <h2 className="section-title">
-          {focus ? "Open work" : "Applicable engines"} ({engines.length})
+          {shownFocus ? "Open work" : "Applicable engines"} ({engines.length})
         </h2>
         <label className="toggle">
           <input
@@ -101,13 +101,14 @@ export function ServiceBulletinDetailPage() {
             <th className="num">At CSN</th>
             <th className="num">Cycle margin</th>
             <th>Overdue</th>
+            <th>Position</th>
           </tr>
         </thead>
         <tbody>
           {engines.length === 0 ? (
             <tr className="empty-row">
-              <td colSpan={8}>
-                {focus
+              <td colSpan={9}>
+                {shownFocus
                   ? "No open work for this bulletin."
                   : "No engines in the fleet match this bulletin's family and serial ranges."}
               </td>
@@ -131,6 +132,7 @@ export function ServiceBulletinDetailPage() {
                 <td className="num">{e.compliedAtCsn?.toLocaleString() ?? "—"}</td>
                 <td className="num">{e.cycleMarginLabel}</td>
                 <td>{e.overdue ? <span className="badge-overdue">Overdue</span> : "—"}</td>
+                <td>{e.position ?? "—"}</td>
               </tr>
             ))
           )}
