@@ -3,13 +3,16 @@ from datetime import datetime, timezone
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from . import models
 from .db import Base, SessionLocal, engine, get_db
 from .schemas import (
     EngineOut,
+    FleetOperatorSummaryOut,
+    OperatorFamilyCount,
+    OperatorSummaryOut,
     ReleaseRequest,
     SbComplianceOut,
     ServiceBulletinOut,
@@ -44,6 +47,29 @@ def health():
 def list_engines(db: Session = Depends(get_db)):
     rows = db.scalars(select(models.Engine).order_by(models.Engine.serial)).all()
     return [EngineOut.from_orm_engine(e) for e in rows]
+
+
+def _operator_summary(db: Session) -> FleetOperatorSummaryOut:
+    E = models.Engine
+    rows = db.execute(
+        select(E.operator_code, E.operator_name, E.family, func.count(E.id))
+        .group_by(E.operator_code, E.operator_name, E.family)
+        .order_by(E.operator_name, E.operator_code, E.family)
+    ).all()
+    operators: dict[str, OperatorSummaryOut] = {}
+    for code, name, family, count in rows:
+        op = operators.setdefault(
+            code, OperatorSummaryOut(code=code, name=name, engineCount=0, families=[])
+        )
+        op.engineCount += count
+        op.families.append(OperatorFamilyCount(family=family, count=count))
+    ops = list(operators.values())
+    return FleetOperatorSummaryOut(operators=ops, fleetTotal=sum(o.engineCount for o in ops))
+
+
+@app.get("/api/v1/fleet/operator-summary", response_model=FleetOperatorSummaryOut)
+def get_fleet_operator_summary(db: Session = Depends(get_db)) -> FleetOperatorSummaryOut:
+    return _operator_summary(db)
 
 
 def _engine_or_404(engine_id: int, db: Session) -> models.Engine:

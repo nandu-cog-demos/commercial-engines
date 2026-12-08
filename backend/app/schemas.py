@@ -89,3 +89,20 @@ class ShopVisitOut(ApiModel):
 
 class ReleaseRequest(BaseModel):
     releasedBy: str
+
+
+class OperatorFamilyCount(ApiModel):
+    family: str
+    count: int
+
+
+class OperatorSummaryOut(ApiModel):
+    code: str
+    name: str
+    engineCount: int
+    families: list[OperatorFamilyCount]
+
+
+class FleetOperatorSummaryOut(ApiModel):
+    operators: list[OperatorSummaryOut]
+    fleetTotal: int
