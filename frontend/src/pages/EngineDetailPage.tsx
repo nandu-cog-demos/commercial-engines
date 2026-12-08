@@ -5,6 +5,8 @@ import { useApi } from "../useApi";
 
 type Tab = "overview" | "sb-records" | "shop-visits";
 
+const NOT_RECORDED = "Not recorded";
+
 export function EngineDetailPage() {
   const { id } = useParams();
   const engineId = Number(id);
@@ -68,26 +70,46 @@ export function EngineDetailPage() {
       )}
 
       {tab === "sb-records" && (
-        <table>
-          <thead>
-            <tr>
-              <th>SB</th>
-              <th>Status</th>
-              <th>Complied</th>
-              <th className="num">At CSN</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(records.data ?? []).map((r) => (
-              <tr key={r.id}>
-                <td>{r.sbNumber}</td>
-                <td>{r.status}</td>
-                <td>{r.compliedDate ?? "—"}</td>
-                <td className="num">{r.compliedAtCsn?.toLocaleString() ?? "—"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div>
+          <h2 className="section-title">Raw SB records</h2>
+          <p className="muted note">
+            Logged records as entered. They do not imply applicability or compliance.
+          </p>
+          {records.loading ? (
+            <p className="muted">Loading SB records…</p>
+          ) : records.error ? (
+            <p className="error">{records.error}</p>
+          ) : (records.data ?? []).length === 0 ? (
+            <p className="muted">No SB records logged for this engine.</p>
+          ) : (
+            <table>
+              <thead>
+                <tr>
+                  <th>SB</th>
+                  <th>Title</th>
+                  <th>Status</th>
+                  <th>Complied</th>
+                  <th className="num">At CSN</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(records.data ?? []).map((r) => (
+                  <tr key={r.id}>
+                    <td>{r.sbNumber}</td>
+                    <td>{r.sbTitle}</td>
+                    <td>{r.status}</td>
+                    <td className={r.compliedDate ? "" : "muted"}>
+                      {r.compliedDate ?? NOT_RECORDED}
+                    </td>
+                    <td className={r.compliedAtCsn === null ? "num muted" : "num"}>
+                      {r.compliedAtCsn?.toLocaleString() ?? NOT_RECORDED}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
       )}
 
       {tab === "shop-visits" && (
