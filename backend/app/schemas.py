@@ -55,6 +55,7 @@ class SbComplianceOut(ApiModel):
     engineId: int
     sbId: int
     sbNumber: str
+    sbTitle: str
     status: ComplianceStatus
     compliedDate: date | None
     compliedAtCsn: int | None
@@ -63,7 +64,8 @@ class SbComplianceOut(ApiModel):
     def from_orm_row(cls, c) -> "SbComplianceOut":
         return cls(
             id=c.id, engineId=c.engine_id, sbId=c.sb_id, sbNumber=c.service_bulletin.sb_number,
-            status=c.status, compliedDate=c.complied_date, compliedAtCsn=c.complied_at_csn,
+            sbTitle=c.service_bulletin.title, status=c.status, compliedDate=c.complied_date,
+            compliedAtCsn=c.complied_at_csn,
         )
 
 

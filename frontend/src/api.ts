@@ -33,6 +33,7 @@ export interface SbRecord {
   engineId: number;
   sbId: number;
   sbNumber: string;
+  sbTitle: string;
   status: ComplianceStatus;
   compliedDate: string | null;
   compliedAtCsn: number | null;
