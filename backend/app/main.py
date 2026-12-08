@@ -1,10 +1,12 @@
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.sql.elements import UnaryExpression
 
 from . import models
 from .db import Base, SessionLocal, engine, get_db
@@ -40,9 +42,23 @@ def health():
     return {"status": "ok"}
 
 
+def _engine_ordering(
+    sort: Literal["csn"] | None, order: Literal["asc", "desc"]
+) -> list[UnaryExpression[Any]]:
+    serial = models.Engine.serial.asc()
+    if sort is None:
+        return [serial]
+    csn = models.Engine.csn
+    return [csn.desc() if order == "desc" else csn.asc(), serial]
+
+
 @app.get("/api/v1/engines", response_model=list[EngineOut])
-def list_engines(db: Session = Depends(get_db)):
-    rows = db.scalars(select(models.Engine).order_by(models.Engine.serial)).all()
+def list_engines(
+    sort: Literal["csn"] | None = None,
+    order: Literal["asc", "desc"] = "asc",
+    db: Session = Depends(get_db),
+) -> list[EngineOut]:
+    rows = db.scalars(select(models.Engine).order_by(*_engine_ordering(sort, order))).all()
     return [EngineOut.from_orm_engine(e) for e in rows]
 
 
