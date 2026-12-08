@@ -50,6 +50,11 @@ export interface ShopVisit {
   releasedBy: string | null;
 }
 
+export interface ServiceBulletinFilters {
+  category?: SbCategory;
+  status?: SbStatus;
+}
+
 export class ApiError extends Error {
   status: number;
   body: unknown;
@@ -75,7 +80,13 @@ export const api = {
   engine: (id: number) => request<Engine>(`/engines/${id}`),
   engineSbRecords: (id: number) => request<SbRecord[]>(`/engines/${id}/sb-records`),
   engineShopVisits: (id: number) => request<ShopVisit[]>(`/engines/${id}/shop-visits`),
-  serviceBulletins: () => request<ServiceBulletin[]>("/service-bulletins"),
+  serviceBulletins: (filters: ServiceBulletinFilters = {}) => {
+    const params = new URLSearchParams();
+    if (filters.category) params.set("category", filters.category);
+    if (filters.status) params.set("status", filters.status);
+    const query = params.toString();
+    return request<ServiceBulletin[]>(`/service-bulletins${query ? `?${query}` : ""}`);
+  },
   shopVisits: () => request<ShopVisit[]>("/shop-visits"),
   releaseShopVisit: (id: number, releasedBy: string) =>
     request<ShopVisit>(`/shop-visits/${id}/release`, {
