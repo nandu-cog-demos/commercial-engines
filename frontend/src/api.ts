@@ -76,6 +76,8 @@ export const api = {
   engineSbRecords: (id: number) => request<SbRecord[]>(`/engines/${id}/sb-records`),
   engineShopVisits: (id: number) => request<ShopVisit[]>(`/engines/${id}/shop-visits`),
   serviceBulletins: () => request<ServiceBulletin[]>("/service-bulletins"),
+  adLookup: (q: string) =>
+    request<ServiceBulletin[]>(`/ad-lookup?${new URLSearchParams({ q }).toString()}`),
   shopVisits: () => request<ShopVisit[]>("/shop-visits"),
   releaseShopVisit: (id: number, releasedBy: string) =>
     request<ShopVisit>(`/shop-visits/${id}/release`, {
