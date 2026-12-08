@@ -94,6 +94,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+export const triageCsvUrl = (id: number, focus: ImpactFocus | null) =>
+  `/api/v1/service-bulletins/${id}/triage.csv${focus ? `?focus=${focus}` : ""}`;
+
 export const api = {
   engines: () => request<Engine[]>("/engines"),
   engine: (id: number) => request<Engine>(`/engines/${id}`),

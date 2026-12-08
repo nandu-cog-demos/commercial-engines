@@ -296,3 +296,7 @@ a {
   font-size: 12px;
   font-weight: 600;
 }
+
+.download-link {
+  margin: 14px 0 0 auto;
+}
