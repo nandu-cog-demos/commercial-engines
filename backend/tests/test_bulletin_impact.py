@@ -21,9 +21,10 @@ def test_impact_for_tf9_73_0044_matches_both_ranges_across_operators(client):
     assert body["bulletin"]["sbNumber"] == "TF9-73-0044"
     rows = [(e["serial"], e["operatorCode"]) for e in body["engines"]]
     assert rows == [("TF9-000812", "CCG"), ("TF9-001234", "NWA")]
-    assert {"engineId", "serial", "family", "operatorName", "csn", "position"} <= set(
-        body["engines"][0]
-    )
+    engine_ids = {e["serial"]: e["id"] for e in client.get("/api/v1/engines").json()}
+    for row in body["engines"]:
+        assert row["engineId"] == engine_ids[row["serial"]]
+        assert {"family", "operatorName", "csn", "position"} <= set(row)
 
 
 def test_impact_excludes_same_family_serial_outside_ranges(client):
@@ -56,7 +57,10 @@ def test_impact_is_empty_when_no_engine_matches(client, db):
 def test_impact_for_unknown_bulletin_is_404(client):
     resp = client.get("/api/v1/service-bulletins/999999/impact")
     assert resp.status_code == 404
-    assert resp.json()["detail"]["message"] == "Service bulletin not found"
+    assert resp.json()["detail"] == {
+        "code": "SB_NOT_FOUND",
+        "message": "Service bulletin not found",
+    }
 
 
 def test_impact_shows_terminated_bulletin_status(client):
