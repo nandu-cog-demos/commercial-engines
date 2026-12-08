@@ -1,5 +1,7 @@
 """Service bulletin applicability: family match plus inclusive serial-number ranges."""
 
+import csv
+import io
 from dataclasses import dataclass
 from datetime import date
 from typing import Protocol
@@ -105,3 +107,39 @@ def triage(db: Session, sb: models.ServiceBulletin, focus: str | None = None) ->
     if focus == FOCUS_OPEN:
         rows = [r for r in rows if r.recorded_status in OPEN_WORK]
     return rows
+
+
+TRIAGE_CSV_COLUMNS = [
+    "Bulletin", "Bulletin status", "Focus", "Serial", "Operator", "Engine cycles",
+    "Recorded status", "Complied date", "Complied at cycles", "Cycle margin", "Overdue",
+]
+NOT_RECORDED = "Not recorded"
+
+
+def _csv_margin(row: TriageRow) -> str:
+    if row.recorded_status in OPEN_WORK and row.cycle_margin is not None:
+        return str(row.cycle_margin)
+    return row.cycle_margin_label
+
+
+def triage_csv(sb: models.ServiceBulletin, rows: list[TriageRow], focus: str | None) -> str:
+    """Triage table as CSV, repeating bulletin context and focus on every row."""
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\n")
+    writer.writerow(TRIAGE_CSV_COLUMNS)
+    focus_label = "Open work only" if focus == FOCUS_OPEN else "All"
+    for r in rows:
+        writer.writerow([
+            sb.sb_number,
+            sb.status.value,
+            focus_label,
+            r.engine.serial,
+            r.engine.operator_name,
+            r.engine.csn,
+            NOT_RECORDED if r.recorded_status == NO_RECORD else r.recorded_status,
+            r.complied_date.isoformat() if r.complied_date else NOT_RECORDED,
+            r.complied_at_csn if r.complied_at_csn is not None else NOT_RECORDED,
+            _csv_margin(r),
+            "Yes" if r.overdue else "No",
+        ])
+    return out.getvalue()
