@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { api } from "../api";
 import { useApi } from "../useApi";
 
@@ -26,7 +27,9 @@ export function ServiceBulletinsPage() {
         <tbody>
           {(data ?? []).map((s) => (
             <tr key={s.id}>
-              <td>{s.sbNumber}</td>
+              <td>
+                <Link to={`/service-bulletins/${s.id}`}>{s.sbNumber}</Link>
+              </td>
               <td>{s.title}</td>
               <td>{s.family}</td>
               <td>

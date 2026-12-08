@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter, Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { EnginesPage } from "./pages/EnginesPage";
 import { EngineDetailPage } from "./pages/EngineDetailPage";
+import { ServiceBulletinDetailPage } from "./pages/ServiceBulletinDetailPage";
 import { ServiceBulletinsPage } from "./pages/ServiceBulletinsPage";
 import { ShopVisitsPage } from "./pages/ShopVisitsPage";
 import "./styles.css";
@@ -28,6 +29,7 @@ function App() {
           <Route path="/engines" element={<EnginesPage />} />
           <Route path="/engines/:id" element={<EngineDetailPage />} />
           <Route path="/service-bulletins" element={<ServiceBulletinsPage />} />
+          <Route path="/service-bulletins/:id" element={<ServiceBulletinDetailPage />} />
           <Route path="/shop-visits" element={<ShopVisitsPage />} />
         </Routes>
       </main>
