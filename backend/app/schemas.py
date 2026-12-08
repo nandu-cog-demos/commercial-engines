@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -95,17 +96,28 @@ class BulletinImpactEngineOut(ApiModel):
     operatorName: str
     csn: int
     position: str | None
+    recordedStatus: str
+    compliedDate: date | None
+    compliedAtCsn: int | None
+    cycleMargin: int | None
+    cycleMarginLabel: str
+    overdue: bool
 
     @classmethod
-    def from_orm_engine(cls, e) -> "BulletinImpactEngineOut":
+    def from_triage_row(cls, r) -> "BulletinImpactEngineOut":
+        e = r.engine
         return cls(
             engineId=e.id, serial=e.serial, family=e.family, operatorCode=e.operator_code,
             operatorName=e.operator_name, csn=e.csn, position=e.position,
+            recordedStatus=r.recorded_status, compliedDate=r.complied_date,
+            compliedAtCsn=r.complied_at_csn, cycleMargin=r.cycle_margin,
+            cycleMarginLabel=r.cycle_margin_label, overdue=r.overdue,
         )
 
 
 class BulletinImpactOut(ApiModel):
     bulletin: ServiceBulletinOut
+    focus: Literal["open"] | None
     engines: list[BulletinImpactEngineOut]
 
 
