@@ -1,13 +1,21 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../api";
+import { api, EngineSort } from "../api";
 import { useApi } from "../useApi";
 
 export function EnginesPage() {
-  const { data, error, loading } = useApi(() => api.engines());
+  const [sort, setSort] = useState<EngineSort | null>(null);
+  const { data, error, loading } = useApi(() => api.engines(sort ?? undefined), [sort?.order]);
   const [filter, setFilter] = useState("");
 
-  if (loading) return <p className="muted">Loading engines…</p>;
+  const toggleCsnSort = () =>
+    setSort({ field: "csn", order: sort?.order === "desc" ? "asc" : "desc" });
+  const ariaSort = sort ? (sort.order === "desc" ? "descending" : "ascending") : "none";
+  const sortLabel = sort
+    ? `Sort by CSN, currently ${ariaSort}`
+    : "Sort by CSN, currently not sorted";
+
+  if (loading && !data) return <p className="muted">Loading engines…</p>;
   if (error) return <p className="error">{error}</p>;
 
   const engines = (data ?? []).filter((e) =>
@@ -30,7 +38,19 @@ export function EnginesPage() {
             <th>Serial</th>
             <th>Family</th>
             <th>Operator</th>
-            <th className="num">CSN</th>
+            <th className="num" aria-sort={ariaSort}>
+              <button
+                type="button"
+                className="sort-button"
+                onClick={toggleCsnSort}
+                aria-label={sortLabel}
+              >
+                CSN
+                <span className="sort-arrow" aria-hidden="true">
+                  {sort ? (sort.order === "desc" ? "▼" : "▲") : "↕"}
+                </span>
+              </button>
+            </th>
             <th className="num">TSN</th>
             <th>Position</th>
           </tr>
@@ -50,6 +70,13 @@ export function EnginesPage() {
               <td>{e.position ?? "—"}</td>
             </tr>
           ))}
+          {engines.length === 0 && (
+            <tr>
+              <td colSpan={6} className="muted">
+                No engines match this filter.
+              </td>
+            </tr>
+          )}
         </tbody>
       </table>
     </section>

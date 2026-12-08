@@ -50,6 +50,13 @@ export interface ShopVisit {
   releasedBy: string | null;
 }
 
+export type SortOrder = "asc" | "desc";
+
+export interface EngineSort {
+  field: "csn";
+  order: SortOrder;
+}
+
 export class ApiError extends Error {
   status: number;
   body: unknown;
@@ -71,7 +78,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  engines: () => request<Engine[]>("/engines"),
+  engines: (sort?: EngineSort) =>
+    request<Engine[]>(
+      sort ? `/engines?sort=${sort.field}&order=${sort.order}` : "/engines",
+    ),
   engine: (id: number) => request<Engine>(`/engines/${id}`),
   engineSbRecords: (id: number) => request<SbRecord[]>(`/engines/${id}/sb-records`),
   engineShopVisits: (id: number) => request<ShopVisit[]>(`/engines/${id}/shop-visits`),
