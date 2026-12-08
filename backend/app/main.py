@@ -88,7 +88,7 @@ def list_service_bulletins(
     category: models.SbCategory | None = None,
     status: models.SbStatus | None = None,
     db: Session = Depends(get_db),
-):
+) -> list[ServiceBulletinOut]:
     q = select(models.ServiceBulletin).order_by(models.ServiceBulletin.sb_number)
     if family:
         q = q.where(models.ServiceBulletin.family == family)
