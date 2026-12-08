@@ -125,7 +125,11 @@ def get_service_bulletin_impact(
     )
 
 
-@app.get("/api/v1/service-bulletins/{sb_id}/triage.csv", response_class=Response)
+@app.get(
+    "/api/v1/service-bulletins/{sb_id}/triage.csv",
+    response_class=Response,
+    responses={200: {"content": {"text/csv": {}}, "description": "Triage CSV attachment"}},
+)
 def download_service_bulletin_triage_csv(
     sb_id: int, focus: Literal["open"] | None = None, db: Session = Depends(get_db)
 ) -> Response:
