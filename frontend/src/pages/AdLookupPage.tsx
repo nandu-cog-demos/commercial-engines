@@ -6,9 +6,10 @@ export function AdLookupPage() {
   const [input, setInput] = useState("");
   const [term, setTerm] = useState<string | null>(null);
   const [blankSubmit, setBlankSubmit] = useState(false);
+  const [submissions, setSubmissions] = useState(0);
   const results = useApi<ServiceBulletin[] | null>(
     () => (term === null ? Promise.resolve(null) : api.adLookup(term)),
-    [term],
+    [term, submissions],
   );
 
   function onSubmit(e: FormEvent) {
@@ -16,6 +17,7 @@ export function AdLookupPage() {
     const trimmed = input.trim();
     setBlankSubmit(trimmed === "");
     setTerm(trimmed === "" ? null : trimmed);
+    if (trimmed !== "") setSubmissions((n) => n + 1);
   }
 
   return (
