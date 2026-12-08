@@ -246,6 +246,11 @@ a {
   gap: 16px;
 }
 
+.toggle input {
+  min-width: 0;
+  margin: 0;
+}
+
 .toggle {
   display: inline-flex;
   align-items: center;
@@ -284,7 +289,7 @@ a {
 }
 
 .badge-overdue {
-  background: var(--danger);
+  background: #b3261e;
   color: #fff;
   border-radius: 4px;
   padding: 2px 8px;
