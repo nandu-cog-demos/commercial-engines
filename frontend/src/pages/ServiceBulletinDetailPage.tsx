@@ -1,17 +1,21 @@
-import { Link, useParams } from "react-router-dom";
-import { ApiError, api } from "../api";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { ApiError, BulletinImpactEngine, ImpactFocus, api } from "../api";
 import { useApi } from "../useApi";
 
 export function ServiceBulletinDetailPage() {
   const { id } = useParams();
   const sbId = Number(id);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const focus: ImpactFocus | null = searchParams.get("focus") === "open" ? "open" : null;
   const impact = useApi(
     () =>
       Number.isInteger(sbId) && sbId > 0
-        ? api.serviceBulletinImpact(sbId)
+        ? api.serviceBulletinImpact(sbId, focus)
         : Promise.reject(new ApiError(404, null)),
-    [sbId],
+    [sbId, focus],
   );
+  const setFocus = (next: ImpactFocus | null) =>
+    setSearchParams(next ? { focus: next } : {});
 
   const back = (
     <Link className="back-link" to="/service-bulletins">
@@ -19,7 +23,7 @@ export function ServiceBulletinDetailPage() {
     </Link>
   );
 
-  if (impact.loading) return <p className="muted">Loading bulletin impact…</p>;
+  if (impact.loading && impact.data?.bulletin.id !== sbId) return <p className="muted">Loading bulletin impact…</p>;
   if (impact.errorStatus === 404)
     return (
       <section>
@@ -68,36 +72,65 @@ export function ServiceBulletinDetailPage() {
         </div>
       </dl>
 
-      <h2 className="section-title">Applicable engines ({engines.length})</h2>
+      <div className="triage-head">
+        <h2 className="section-title">
+          {focus ? "Open work" : "Applicable engines"} ({engines.length})
+        </h2>
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={focus === "open"}
+            onChange={(e) => setFocus(e.target.checked ? "open" : null)}
+          />
+          Open work only
+        </label>
+        {focus && (
+          <button type="button" className="link-button" onClick={() => setFocus(null)}>
+            Clear
+          </button>
+        )}
+      </div>
       <table>
         <thead>
           <tr>
             <th>Serial</th>
-            <th>Family</th>
             <th>Operator</th>
             <th className="num">CSN</th>
-            <th>Position</th>
+            <th>Recorded status</th>
+            <th>Complied</th>
+            <th className="num">At CSN</th>
+            <th className="num">Cycle margin</th>
+            <th>Overdue</th>
           </tr>
         </thead>
         <tbody>
           {engines.length === 0 ? (
             <tr className="empty-row">
-              <td colSpan={5}>
-                No engines in the fleet match this bulletin's family and serial ranges.
+              <td colSpan={8}>
+                {focus
+                  ? "No open work for this bulletin."
+                  : "No engines in the fleet match this bulletin's family and serial ranges."}
               </td>
             </tr>
           ) : (
             engines.map((e) => (
-              <tr key={e.engineId}>
+              <tr key={e.engineId} className={e.overdue ? "overdue-row" : undefined}>
                 <td>
                   <Link to={`/engines/${e.engineId}`}>{e.serial}</Link>
                 </td>
-                <td>{e.family}</td>
                 <td>
                   {e.operatorName} <span className="muted">({e.operatorCode})</span>
                 </td>
                 <td className="num">{e.csn.toLocaleString()}</td>
-                <td>{e.position ?? "—"}</td>
+                <td>
+                  <span className={`chip rec-${e.recordedStatus.toLowerCase()}`}>
+                    {recordedStatusLabel(e)}
+                  </span>
+                </td>
+                <td>{e.compliedDate ?? "—"}</td>
+                <td className="num">{e.compliedAtCsn?.toLocaleString() ?? "—"}</td>
+                <td className="num">{e.cycleMarginLabel}</td>
+                <td>{e.overdue ? <span className="badge-overdue">Overdue</span> : "—"}</td>
               </tr>
             ))
           )}
@@ -105,4 +138,8 @@ export function ServiceBulletinDetailPage() {
       </table>
     </section>
   );
+}
+
+function recordedStatusLabel(e: BulletinImpactEngine): string {
+  return e.recordedStatus === "NO_RECORD" ? "No record" : e.recordedStatus;
 }
