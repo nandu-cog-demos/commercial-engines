@@ -50,6 +50,23 @@ export interface ShopVisit {
   releasedBy: string | null;
 }
 
+export interface OperatorFamilyCount {
+  family: string;
+  count: number;
+}
+
+export interface OperatorSummary {
+  code: string;
+  name: string;
+  engineCount: number;
+  families: OperatorFamilyCount[];
+}
+
+export interface FleetOperatorSummary {
+  operators: OperatorSummary[];
+  fleetTotal: number;
+}
+
 export class ApiError extends Error {
   status: number;
   body: unknown;
@@ -76,6 +93,7 @@ export const api = {
   engineSbRecords: (id: number) => request<SbRecord[]>(`/engines/${id}/sb-records`),
   engineShopVisits: (id: number) => request<ShopVisit[]>(`/engines/${id}/shop-visits`),
   serviceBulletins: () => request<ServiceBulletin[]>("/service-bulletins"),
+  operatorSummary: () => request<FleetOperatorSummary>("/fleet/operator-summary"),
   shopVisits: () => request<ShopVisit[]>("/shop-visits"),
   releaseShopVisit: (id: number, releasedBy: string) =>
     request<ShopVisit>(`/shop-visits/${id}/release`, {

@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, NavLink, Route, Routes } from "react-router-do
 import { EnginesPage } from "./pages/EnginesPage";
 import { EngineDetailPage } from "./pages/EngineDetailPage";
 import { ServiceBulletinsPage } from "./pages/ServiceBulletinsPage";
+import { OperatorSummaryPage } from "./pages/OperatorSummaryPage";
 import { ShopVisitsPage } from "./pages/ShopVisitsPage";
 import "./styles.css";
 
@@ -20,6 +21,7 @@ function App() {
           <NavLink to="/engines">Engines</NavLink>
           <NavLink to="/service-bulletins">Service Bulletins</NavLink>
           <NavLink to="/shop-visits">Shop Visits</NavLink>
+          <NavLink to="/operator-summary">Operator Summary</NavLink>
         </nav>
       </header>
       <main>
@@ -29,6 +31,7 @@ function App() {
           <Route path="/engines/:id" element={<EngineDetailPage />} />
           <Route path="/service-bulletins" element={<ServiceBulletinsPage />} />
           <Route path="/shop-visits" element={<ShopVisitsPage />} />
+          <Route path="/operator-summary" element={<OperatorSummaryPage />} />
         </Routes>
       </main>
     </BrowserRouter>
