@@ -68,7 +68,7 @@ Base path `/api/v1`.
 | GET | `/engines/{id}` | Engine detail. |
 | GET | `/engines/{id}/sb-records` | Raw compliance records logged against an engine. |
 | GET | `/engines/{id}/shop-visits` | Shop visits for an engine. |
-| GET | `/service-bulletins?family=` | List SBs, optional family filter. |
+| GET | `/service-bulletins?family=&category=&status=` | List SBs; optional family, category and status filters (ANDed). |
 | GET | `/service-bulletins/{id}` | SB detail. |
 | GET | `/shop-visits` | List shop visits. |
 | GET | `/shop-visits/{id}` | Shop visit detail. |

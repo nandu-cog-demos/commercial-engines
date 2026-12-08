@@ -83,10 +83,19 @@ def list_engine_shop_visits(engine_id: int, db: Session = Depends(get_db)):
 
 
 @app.get("/api/v1/service-bulletins", response_model=list[ServiceBulletinOut])
-def list_service_bulletins(family: str | None = None, db: Session = Depends(get_db)):
+def list_service_bulletins(
+    family: str | None = None,
+    category: models.SbCategory | None = None,
+    status: models.SbStatus | None = None,
+    db: Session = Depends(get_db),
+) -> list[ServiceBulletinOut]:
     q = select(models.ServiceBulletin).order_by(models.ServiceBulletin.sb_number)
     if family:
         q = q.where(models.ServiceBulletin.family == family)
+    if category:
+        q = q.where(models.ServiceBulletin.category == category)
+    if status:
+        q = q.where(models.ServiceBulletin.status == status)
     return [ServiceBulletinOut.from_orm_sb(s) for s in db.scalars(q).all()]
 
 
