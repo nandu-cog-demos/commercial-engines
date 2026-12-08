@@ -7,8 +7,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from . import models
+from .applicability import applicable_engines
 from .db import Base, SessionLocal, engine, get_db
 from .schemas import (
+    BulletinImpactEngineOut,
+    BulletinImpactOut,
     EngineOut,
     ReleaseRequest,
     SbComplianceOut,
@@ -96,6 +99,26 @@ def get_service_bulletin(sb_id: int, db: Session = Depends(get_db)):
     if s is None:
         raise HTTPException(status_code=404, detail="Service bulletin not found")
     return ServiceBulletinOut.from_orm_sb(s)
+
+
+def _bulletin_or_404(sb_id: int, db: Session) -> models.ServiceBulletin:
+    s = db.get(models.ServiceBulletin, sb_id)
+    if s is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "SB_NOT_FOUND", "message": "Service bulletin not found"},
+        )
+    return s
+
+
+@app.get("/api/v1/service-bulletins/{sb_id}/impact", response_model=BulletinImpactOut)
+def get_service_bulletin_impact(sb_id: int, db: Session = Depends(get_db)) -> BulletinImpactOut:
+    """Engines across the fleet the bulletin applies to, by family and serial range."""
+    sb = _bulletin_or_404(sb_id, db)
+    return BulletinImpactOut(
+        bulletin=ServiceBulletinOut.from_orm_sb(sb),
+        engines=[BulletinImpactEngineOut.from_orm_engine(e) for e in applicable_engines(db, sb)],
+    )
 
 
 @app.get("/api/v1/shop-visits", response_model=list[ShopVisitOut])
