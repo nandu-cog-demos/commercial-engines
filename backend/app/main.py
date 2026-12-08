@@ -109,7 +109,9 @@ def _lookup_by_ad(term: str, db: Session) -> list[models.ServiceBulletin]:
 
 
 @app.get("/api/v1/ad-lookup", response_model=list[ServiceBulletinOut])
-def lookup_service_bulletins_by_ad(q: str = Query(...), db: Session = Depends(get_db)):
+def lookup_service_bulletins_by_ad(
+    q: str = Query(...), db: Session = Depends(get_db)
+) -> list[ServiceBulletinOut]:
     term = q.strip()
     if not term:
         raise HTTPException(
