@@ -1,5 +1,5 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ApiError, BulletinImpactEngine, ImpactFocus, api } from "../api";
+import { ApiError, BulletinImpactEngine, ImpactFocus, api, triageCsvUrl } from "../api";
 import { useApi } from "../useApi";
 
 export function ServiceBulletinDetailPage() {
@@ -89,6 +89,9 @@ export function ServiceBulletinDetailPage() {
             Clear
           </button>
         )}
+        <a className="download-link" href={triageCsvUrl(sb.id, shownFocus)} download>
+          Download CSV
+        </a>
       </div>
       <table>
         <thead>

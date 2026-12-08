@@ -2,13 +2,13 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Literal
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from . import models
-from .applicability import triage
+from .applicability import triage, triage_csv
 from .db import Base, SessionLocal, engine, get_db
 from .schemas import (
     BulletinImpactEngineOut,
@@ -122,6 +122,23 @@ def get_service_bulletin_impact(
         bulletin=ServiceBulletinOut.from_orm_sb(sb),
         focus=focus,
         engines=[BulletinImpactEngineOut.from_triage_row(r) for r in triage(db, sb, focus)],
+    )
+
+
+@app.get(
+    "/api/v1/service-bulletins/{sb_id}/triage.csv",
+    response_class=Response,
+    responses={200: {"content": {"text/csv": {}}, "description": "Triage CSV attachment"}},
+)
+def download_service_bulletin_triage_csv(
+    sb_id: int, focus: Literal["open"] | None = None, db: Session = Depends(get_db)
+) -> Response:
+    """Read-only CSV snapshot of the triage table, honouring the same focus."""
+    sb = _bulletin_or_404(sb_id, db)
+    return Response(
+        content=triage_csv(sb, triage(db, sb, focus), focus),
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{sb.sb_number}-triage.csv"'},
     )
 
 
